@@ -20,6 +20,10 @@ jobs:
         sed -i 's/requirements = python3/requirements = python3,pygame/g' buildozer.spec
         sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET/g' buildozer.spec
         sed -i 's/#orientation = portrait/orientation = landscape/g' buildozer.spec
+        # ВОТ ТУТ МЫ ЖЕСТКО ЗАДАЕМ ВЕРСИИ ANDROID API
+        sed -i 's/#android.api = 27/android.api = 31/g' buildozer.spec
+        sed -i 's/#android.minapi = 21/android.minapi = 21/g' buildozer.spec
+        sed -i 's/#android.ndk_api = 21/android.ndk_api = 21/g' buildozer.spec
         buildozer -v android debug
     - name: Upload APK
       uses: actions/upload-artifact@v4
