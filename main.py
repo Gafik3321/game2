@@ -1,7 +1,10 @@
 import pygame, random, sys, math, os
 
+# Настройка для звука в APK
+os.environ['SDL_AUDIODRIVER'] = 'dummy'
+
 pygame.init()
-#pygame.mixer.init(frequency=22050, size=-16, channels=2)
+pygame.mixer.init(frequency=22050, size=-16, channels=2)
 
 SAVE_PATH = "save_final_perfect.txt"
 
@@ -13,13 +16,12 @@ scr = pygame.display.set_mode((W, H), pygame.FULLSCREEN)
 W, H = scr.get_size()
 SCALE = max(min(W / BASE_W, H / BASE_H), 0.5)
 clk = pygame.time.Clock()
-
 def sc(v): return int(v * SCALE)
 
-F_S   = pygame.font.SysFont("arial", max(12, sc(18)))
-F_M   = pygame.font.SysFont("arial", max(16, sc(26)), bold=True)
-F_B   = pygame.font.SysFont("arial", max(22, sc(44)), bold=True)
-F_K   = pygame.font.SysFont("arial", max(14, sc(22)), bold=True)
+F_S = pygame.font.SysFont("arial", max(12, sc(18)))
+F_M = pygame.font.SysFont("arial", max(16, sc(26)), bold=True)
+F_B = pygame.font.SysFont("arial", max(22, sc(44)), bold=True)
+F_K = pygame.font.SysFont("arial", max(14, sc(22)), bold=True)
 F_BTN = pygame.font.SysFont("arial", max(11, sc(16)), bold=True)
 
 lang = "en"
@@ -39,52 +41,11 @@ err_timer = 0
 err_msg = ""
 
 LANG_DATA = {
-    "en": {
-        "title1": "COSMIC", "title2": "COLLECTOR",
-        "play": "PLAY", "shop": "SHOP", "promo": "PROMOCODE", "stats": "STATISTICS", "exit": "EXIT", "lang": "LANGUAGE",
-        "back": "BACK", "upg": "UPGRADES", "skins": "SKINS", "colors": "COLORS", "bgs": "BACKGROUNDS",
-        "buy": "BUY", "try": "TRY", "on": "ON", "off": "OFF", "yes": "YES", "no": "NO",
-        "are_you_sure": "ARE YOU SURE?", "for": "for", "success": "SUCCESSFULLY PURCHASED!", "no_money": "NOT ENOUGH MONEY",
-        "pause": "PAUSE", "resume": "RESUME", "to_menu": "MENU", "end": "GAME OVER",
-        "lvl": "Lvl", "lives": "Lives", "xp": "XP", "time": "Time in game:", "earned": "Earned:", "spent": "Spent:",
-        "cur_lvl": "Current level:", "max_lvl": "Max level:", "cubes": "Cubes collected:",
-        "tut1": "Collect green cubes!", "tut2": "Control with your finger.",
-        "tut3": "Red cubes are enemies!", "tut4": "They take away lives.",
-        "tut5": "Go to the shop and enter promo codes!", "tut6": "Good luck!",
-        "next": "NEXT", "dev_mode": "DEV MODE ACTIVATED", "wrong_code": "Wrong code", "used": "Already used",
-        "max_lives": "Max Lives", "down_lvl": "Lower level - $1000", "remove_all": "REMOVE ALL", "equip_all": "EQUIP ALL",
-        "reset": "RESET COLOR", "eye": "Eyes", "must": "Mustache", "hat": "Hat", "crown": "Crown", "horns": "Horns", "wings": "Wings", "glass": "Glasses", "head": "Headphones", "cape": "Cape",
-        "x2": "x2 Cube", "x5": "x5 Cube", "life": "+1 Life", "slow": "Slowdown", "mag": "Magnet", "shield": "Armor", "start": "Start Capital",
-        "blue": "Blue", "purple": "Purple", "orange": "Orange", "cyan": "Cyan", "gold": "Gold", "pink": "Pink",
-        "bg_default": "Default", "bg_nebula": "Nebula", "bg_deep": "Deep", "bg_matrix": "Matrix", "bg_sunset": "Sunset", "bg_neon": "Neon", "bg_blood": "Blood", "bg_void": "Void",
-        "desc_x2": "Doubles money", "desc_x5": "Gives x5 money", "desc_life": "Gives +1 life", "desc_slow": "Slows enemies", "desc_mag": "Attracts cubes", "desc_shield": "Protects from 1 hit", "desc_start": "Starts with 500$",
-        "desc_max_lives": "Increases max lives", "desc_down_lvl": "Lower level by 1", "desc_skin": "Skin", "desc_color": "Cube color", "desc_bg": "Background",
-        "preview": "PREVIEW", "selected": "(Selected)"
-    },
-    "ru": {
-        "title1": "КОСМИЧЕСКИЙ", "title2": "СБОРЩИК",
-        "play": "ИГРАТЬ", "shop": "МАГАЗИН", "promo": "ПРОМОКОД", "stats": "СТАТИСТИКА", "exit": "ВЫХОД", "lang": "ЯЗЫК",
-        "back": "НАЗАД", "upg": "УЛУЧШЕНИЯ", "skins": "СКИНЫ", "colors": "ЦВЕТА", "bgs": "ФОНЫ",
-        "buy": "КУПИТЬ", "try": "ПРИМЕРИТЬ", "on": "ВКЛ", "off": "ВЫКЛ", "yes": "ДА", "no": "НЕТ",
-        "are_you_sure": "ВЫ УВЕРЕНЫ?", "for": "за", "success": "УСПЕШНО КУПЛЕНО!", "no_money": "НЕДОСТАТОЧНО СРЕДСТВ",
-        "pause": "ПАУЗА", "resume": "ПРОДОЛЖИТЬ", "to_menu": "В МЕНЮ", "end": "КОНЕЦ",
-        "lvl": "Ур", "lives": "Жизни", "xp": "Опыт", "time": "Время в игре:", "earned": "Заработано:", "spent": "Потрачено:",
-        "cur_lvl": "Текущий уровень:", "max_lvl": "Макс. уровень:", "cubes": "Собрано кубов:",
-        "tut1": "Собирай зеленые кубы!", "tut2": "Управляй пальцем.",
-        "tut3": "Красные - это враги!", "tut4": "Они отнимают жизни.",
-        "tut5": "Заходи в магазин и вводи коды!", "tut6": "Удачи!",
-        "next": "ДАЛЕЕ", "dev_mode": "РЕЖИМ РАЗРАБОТЧИКА", "wrong_code": "Неверный код", "used": "Уже исп.",
-        "max_lives": "Макс. Жизни", "down_lvl": "Понизить уровень - $1000", "remove_all": "СНЯТЬ ВСЁ", "equip_all": "ЭКИПИРОВАТЬ ВСЁ",
-        "reset": "СБРОС ЦВЕТА", "eye": "Глаза", "must": "Усы", "hat": "Шляпа", "crown": "Корона", "horns": "Рога", "wings": "Крылья", "glass": "Очки", "head": "Наушники", "cape": "Плащ",
-        "x2": "Куб х2", "x5": "Куб х5", "life": "+1 Жизнь", "slow": "Замедление", "mag": "Магнит", "shield": "Броня", "start": "Стартовый капитал",
-        "blue": "Синий", "purple": "Фиолетовый", "orange": "Оранжевый", "cyan": "Голубой", "gold": "Золотой", "pink": "Розовый",
-        "bg_default": "Стандарт", "bg_nebula": "Туманность", "bg_deep": "Глубина", "bg_matrix": "Матрица", "bg_sunset": "Закат", "bg_neon": "Неон", "bg_blood": "Кровь", "bg_void": "Пустота",
-        "desc_x2": "Удваивает деньги", "desc_x5": "Дает х5 деньги", "desc_life": "Дает +1 жизнь", "desc_slow": "Замедляет врагов", "desc_mag": "Притягивает кубы", "desc_shield": "Защищает от 1 удара", "desc_start": "Начинаешь с 500$",
-        "desc_max_lives": "Увеличивает макс. жизни", "desc_down_lvl": "Понижает уровень на 1", "desc_skin": "Скин", "desc_color": "Цвет квадрата", "desc_bg": "Фон",
-        "preview": "ПРЕВЬЮ", "selected": "(Выбрано)"
-    }
+    "en": {"title1": "COSMIC", "title2": "COLLECTOR", "play": "PLAY", "shop": "SHOP", "promo": "PROMOCODE", "stats": "STATISTICS", "exit": "EXIT", "lang": "LANGUAGE", "back": "BACK", "upg": "UPGRADES", "skins": "SKINS", "colors": "COLORS", "bgs": "BACKGROUNDS", "buy": "BUY", "try": "TRY", "on": "ON", "off": "OFF", "yes": "YES", "no": "NO", "are_you_sure": "ARE YOU SURE?", "for": "for", "success": "SUCCESSFULLY PURCHASED!", "no_money": "NOT ENOUGH MONEY", "pause": "PAUSE", "resume": "RESUME", "to_menu": "MENU", "end": "GAME OVER", "lvl": "Lvl", "lives": "Lives", "xp": "XP", "time": "Time in game:", "earned": "Earned:", "spent": "Spent:", "cur_lvl": "Current level:", "max_lvl": "Max level:", "cubes": "Cubes collected:", "tut1": "Collect green cubes!", "tut2": "Control with your finger.", "tut3": "Red cubes are enemies!", "tut4": "They take away lives.", "tut5": "Go to the shop and enter promo codes!", "tut6": "Good luck!", "next": "NEXT", "dev_mode": "DEV MODE ACTIVATED", "wrong_code": "Wrong code", "used": "Already used", "max_lives": "Max Lives", "down_lvl": "Lower level - $1000", "remove_all": "REMOVE ALL", "equip_all": "EQUIP ALL", "reset": "RESET COLOR", "eye": "Eyes", "must": "Mustache", "hat": "Hat", "crown": "Crown", "horns": "Horns", "wings": "Wings", "glass": "Glasses", "head": "Headphones", "cape": "Cape", "x2": "x2 Cube", "x5": "x5 Cube", "life": "+1 Life", "slow": "Slowdown", "mag": "Magnet", "shield": "Armor", "start": "Start Capital", "blue": "Blue", "purple": "Purple", "orange": "Orange", "cyan": "Cyan", "gold": "Gold", "pink": "Pink", "bg_default": "Default", "bg_nebula": "Nebula", "bg_deep": "Deep", "bg_matrix": "Matrix", "bg_sunset": "Sunset", "bg_neon": "Neon", "bg_blood": "Blood", "bg_void": "Void", "desc_x2": "Doubles money", "desc_x5": "Gives x5 money", "desc_life": "Gives +1 life", "desc_slow": "Slows enemies", "desc_mag": "Attracts cubes", "desc_shield": "Protects from 1 hit", "desc_start": "Starts with 500$", "desc_max_lives": "Increases max lives", "desc_down_lvl": "Lower level by 1", "desc_skin": "Skin", "desc_color": "Cube color", "desc_bg": "Background", "preview": "PREVIEW", "selected": "(Selected)"},
+    "ru": {"title1": "КОСМИЧЕСКИЙ", "title2": "СБОРЩИК", "play": "ИГРАТЬ", "shop": "МАГАЗИН", "promo": "ПРОМОКОД", "stats": "СТАТИСТИКА", "exit": "ВЫХОД", "lang": "ЯЗЫК", "back": "НАЗАД", "upg": "УЛУЧШЕНИЯ", "skins": "СКИНЫ", "colors": "ЦВЕТА", "bgs": "ФОНЫ", "buy": "КУПИТЬ", "try": "ПРИМЕРИТЬ", "on": "ВКЛ", "off": "ВЫКЛ", "yes": "ДА", "no": "НЕТ", "are_you_sure": "ВЫ УВЕРЕНЫ?", "for": "за", "success": "УСПЕШНО КУПЛЕНО!", "no_money": "НЕДОСТАТОЧНО СРЕДСТВ", "pause": "ПАУЗА", "resume": "ПРОДОЛЖИТЬ", "to_menu": "В МЕНЮ", "end": "КОНЕЦ", "lvl": "Ур", "lives": "Жизни", "xp": "Опыт", "time": "Время в игре:", "earned": "Заработано:", "spent": "Потрачено:", "cur_lvl": "Текущий уровень:", "max_lvl": "Макс. уровень:", "cubes": "Собрано кубов:", "tut1": "Собирай зеленые кубы!", "tut2": "Управляй пальцем.", "tut3": "Красные - это враги!", "tut4": "Они отнимают жизни.", "tut5": "Заходи в магазин и вводи коды!", "tut6": "Удачи!", "next": "ДАЛЕЕ", "dev_mode": "РЕЖИМ РАЗРАБОТЧИКА", "wrong_code": "Неверный код", "used": "Уже исп.", "max_lives": "Макс. Жизни", "down_lvl": "Понизить уровень - $1000", "remove_all": "СНЯТЬ ВСЁ", "equip_all": "ЭКИПИРОВАТЬ ВСЁ", "reset": "СБРОС ЦВЕТА", "eye": "Глаза", "must": "Усы", "hat": "Шляпа", "crown": "Корона", "horns": "Рога", "wings": "Крылья", "glass": "Очки", "head": "Наушники", "cape": "Плащ", "x2": "Куб х2", "x5": "Куб х5", "life": "+1 Жизнь", "slow": "Замедление", "mag": "Магнит", "shield": "Броня", "start": "Стартовый капитал", "blue": "Синий", "purple": "Фиолетовый", "orange": "Оранжевый", "cyan": "Голубой", "gold": "Золотой", "pink": "Розовый", "bg_default": "Стандарт", "bg_nebula": "Туманность", "bg_deep": "Глубина", "bg_matrix": "Матрица", "bg_sunset": "Закат", "bg_neon": "Неон", "bg_blood": "Кровь", "bg_void": "Пустота", "desc_x2": "Удваивает деньги", "desc_x5": "Дает х5 деньги", "desc_life": "Дает +1 жизнь", "desc_slow": "Замедляет врагов", "desc_mag": "Притягивает кубы", "desc_shield": "Защищает от 1 удара", "desc_start": "Начинаешь с 500$", "desc_max_lives": "Увеличивает макс. жизни", "desc_down_lvl": "Понижает уровень на 1", "desc_skin": "Скин", "desc_color": "Цвет квадрата", "desc_bg": "Фон", "preview": "ПРЕВЬЮ", "selected": "(Выбрано)"}
 }
 def T(key): return LANG_DATA[lang].get(key, key)
+
 CHARS = {
     "noob": {"name": "Noob", "items": [("eyes", 30, "eye"), ("mustache", 40, "must"), ("hat", 80, "hat")]},
     "pro": {"name": "Pro", "items": [("crown", 100, "crown"), ("horns", 150, "horns"), ("wings", 200, "wings")]},
@@ -101,7 +62,7 @@ def save_game():
             for k, v in o_up.items(): f.write(f"UP_{k}={v}\n")
             for u in a_up: f.write(f"ACT_{u}\n")
             for s in e_sk: f.write(f"EQS_{s}\n")
-    except Exception as e: print("Save error:", e)
+    except: pass
 
 def load_game():
     global lang, m, lvl, xp, m_lv, c_col, c_bg, o_col, o_sk, o_bg, p_promo, tut, e_sk, a_up, t_play, m_earn, m_spent, max_lvl, c_cubes, o_up
@@ -123,7 +84,7 @@ def load_game():
                     if line.startswith("UP_"): k, v = line[3:].split("="); o_up[k] = int(v)
                     elif line.startswith("ACT_"): a_up.append(line[4:])
                     elif line.startswith("EQS_"): e_sk.append(line[4:])
-        except Exception as e: print("Load error:", e)
+        except: pass
 load_game()
 
 def tone(f, d, v=0.3, wave='sine'):
@@ -136,15 +97,12 @@ def tone(f, d, v=0.3, wave='sine'):
         b.append(int(127 * v * e * val) + 128)
     return pygame.mixer.Sound(buffer=bytes(b))
 
-sg = tone(600, 0.1); sb = tone(120, 0.2); sp = tone(900, 0.3)
-snd_err = tone(200, 0.2, 0.2, 'sine'); snd_click = tone(800, 0.05, 0.1)
-
-BG_D = {
-    "default": ((15,15,25), (255,255,255)), "nebula": ((30,0,40), (200,100,255)),
-    "deep": ((0,10,40), (100,200,255)), "matrix": ((0,20,0), (0,255,0)),
-    "sunset": ((40,10,0), (255,150,50)), "neon": ((20,0,20), (255,0,255)),
-    "blood": ((40,0,0), (255,50,50)), "void": ((5,5,10), (100,100,100))
-}
+try:
+    sg = tone(600, 0.1); sb = tone(120, 0.2); sp = tone(900, 0.3)
+    snd_err = tone(200, 0.2, 0.2, 'sine'); snd_click = tone(800, 0.05, 0.1)
+except:
+    sg = sb = sp = snd_err = snd_click = None
+    BG_D = {"default": ((15,15,25), (255,255,255)), "nebula": ((30,0,40), (200,100,255)), "deep": ((0,10,40), (100,200,255)), "matrix": ((0,20,0), (0,255,0)), "sunset": ((40,10,0), (255,150,50)), "neon": ((20,0,20), (255,0,255)), "blood": ((40,0,0), (255,50,50)), "void": ((5,5,10), (100,100,100))}
 stars = [{"x": random.uniform(-W, W), "y": random.uniform(-H, H), "z": random.uniform(1, W)} for _ in range(80)]
 comets, parts = [], []
 
@@ -369,7 +327,7 @@ def pause():
                 if br.collidepoint(e.pos): return True
                 if bm.collidepoint(e.pos): return False
         pygame.display.flip(); clk.tick(60)
-        # ============ МАГАЗИН ============
+
 def shop():
     global m, m_lv, c_col, c_bg, o_col, o_sk, o_bg, o_up, e_sk, a_up, m_spent, lvl, cur_char_tab, confirm_action, confirm_cost, confirm_val, confirm_desc, success_timer, err_timer
     tab = "upg"
@@ -583,7 +541,6 @@ def shop():
                             save_game()
         pygame.display.flip(); clk.tick(60)
 
-# ============ ПРОМОКОДЫ ============
 def promo():
     global m, p_promo, o_up, a_up, lvl, lang
     t = ""; msg = ""; mc = (255,255,255)
@@ -676,7 +633,6 @@ def promo():
                             if len(t) < 12: t += kk
         pygame.display.flip(); clk.tick(60)
 
-# ============ СТАТИСТИКА ============
 def stats():
     while True:
         draw_bg(blur=True); mx, my = pygame.mouse.get_pos()
@@ -695,7 +651,6 @@ def stats():
                 if bb.collidepoint(e.pos): snd_click.play(); return
         pygame.display.flip(); clk.tick(60)
 
-# ============ ТУТОРИАЛ ============
 def draw_tutorial_pic(step):
     cx = W//2
     if step == 1:
@@ -713,16 +668,13 @@ def draw_tutorial_pic(step):
         gt = F_M.render("GOLDEN", True, (255,255,255))
         scr.blit(gt, (cx - gt.get_width()//2, int(H*0.42)+sc(20)))
 
-# ============ ГЛАВНОЕ МЕНЮ ============
 def main():
     global m, lvl, tut, lang
     st = 0 
     if tut and lang in ("en", "ru"):
         st = 4
-        
     while True:
         draw_bg(blur=True); mx, my = pygame.mouse.get_pos()
-        
         if st == 0:
             t1 = F_B.render("SELECT LANGUAGE", True, (255,255,255))
             t2 = F_B.render("ВЫБЕРИТЕ ЯЗЫК", True, (255,255,255))
@@ -795,4 +747,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
